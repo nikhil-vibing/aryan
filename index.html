@@ -1,0 +1,3158 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>MineKraft Bharat - Indian Minecraft</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Press+Start+2P&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Three.js -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+        <style>
+            :root {
+                --terracotta: #c75b39;
+                --terracotta-glow: rgba(199, 91, 57, 0.4);
+                --indigo: #3d5a80;
+                --henna: #8b2500;
+                --marigold: #e8a317;
+                --marigold-glow: rgba(232, 163, 23, 0.35);
+                --turmeric: #d4a017;
+                --sandalwood: #d2b48c;
+                --peacock-blue: #006d6f;
+                --peacock-green: #1a8a5c;
+                --lotus-pink: #c77986;
+                --ivory: #f5f0e8;
+
+                --bg-deep: #0c0a14;
+                --bg-section: #100e1a;
+                --text-primary: #ede8df;
+                --text-secondary: #9a9080;
+                --text-muted: #5a5347;
+                --glass-bg: rgba(255, 240, 220, 0.03);
+                --glass-border: rgba(255, 240, 220, 0.07);
+                --glass-hover: rgba(255, 240, 220, 0.06);
+                --radius: 16px;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+                scrollbar-width: thin;
+                scrollbar-color: var(--terracotta) var(--bg-deep);
+            }
+
+            ::-webkit-scrollbar {
+                width: 5px;
+            }
+            ::-webkit-scrollbar-track {
+                background: var(--bg-deep);
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--terracotta);
+                border-radius: 3px;
+            }
+
+            body {
+                font-family:
+                    "Inter",
+                    -apple-system,
+                    sans-serif;
+                background: var(--bg-deep);
+                color: var(--text-primary);
+                overflow-x: hidden;
+                cursor: none;
+            }
+
+            ::selection {
+                background: var(--marigold);
+                color: #000;
+            }
+
+            /* ── CURSOR ── */
+            .cursor-dot {
+                position: fixed;
+                width: 6px;
+                height: 6px;
+                background: var(--marigold);
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 10000;
+                mix-blend-mode: difference;
+            }
+            .cursor-ring {
+                position: fixed;
+                width: 36px;
+                height: 36px;
+                border: 1.5px solid rgba(232, 163, 23, 0.4);
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 10000;
+                transition:
+                    width 0.3s ease,
+                    height 0.3s ease,
+                    border-color 0.3s ease,
+                    background 0.3s ease;
+            }
+            .cursor-ring.hovering {
+                width: 56px;
+                height: 56px;
+                border-color: var(--marigold);
+                background: rgba(232, 163, 23, 0.05);
+            }
+            @media (hover: none) {
+                .cursor-dot,
+                .cursor-ring {
+                    display: none;
+                }
+                body {
+                    cursor: auto;
+                }
+            }
+
+            /* ── LOADER ── */
+            .loader {
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                background: var(--bg-deep);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                transition:
+                    opacity 0.8s ease,
+                    visibility 0.8s ease;
+            }
+            .loader.hidden {
+                opacity: 0;
+                visibility: hidden;
+            }
+
+            .loader-mandala {
+                width: 70px;
+                height: 70px;
+                margin-bottom: 2rem;
+                position: relative;
+                animation: spin 8s linear infinite;
+            }
+            .loader-mandala::before,
+            .loader-mandala::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border: 2px solid transparent;
+                border-radius: 50%;
+            }
+            .loader-mandala::before {
+                border-top-color: var(--terracotta);
+                border-bottom-color: var(--peacock-blue);
+            }
+            .loader-mandala::after {
+                inset: 10px;
+                border-left-color: var(--marigold);
+                border-right-color: var(--lotus-pink);
+                animation: spin 4s linear reverse infinite;
+            }
+            .loader-petal {
+                position: absolute;
+                inset: 22px;
+                border: 2px solid transparent;
+                border-top-color: var(--peacock-green);
+                border-radius: 50%;
+                animation: spin 6s linear infinite;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .loader-title {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 1.6rem;
+                letter-spacing: 0.5em;
+                color: var(--sandalwood);
+                margin-bottom: 1.5rem;
+            }
+            .loader-bar-track {
+                width: 160px;
+                height: 2px;
+                background: rgba(255, 240, 220, 0.08);
+                border-radius: 2px;
+                overflow: hidden;
+            }
+            .loader-bar-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(
+                    90deg,
+                    var(--terracotta),
+                    var(--marigold)
+                );
+                border-radius: 2px;
+                transition: width 0.3s ease;
+            }
+            .loader-percent {
+                font-family: "Press Start 2P", monospace;
+                font-size: 0.55rem;
+                color: var(--text-muted);
+                margin-top: 0.8rem;
+                letter-spacing: 0.2em;
+            }
+
+            /* ── SCROLL PROGRESS ── */
+            .scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 2px;
+                background: linear-gradient(
+                    90deg,
+                    var(--terracotta),
+                    var(--marigold),
+                    var(--peacock-blue)
+                );
+                z-index: 1001;
+                width: 0%;
+            }
+
+            /* ── THREE.JS CANVAS ── */
+            #three-canvas {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            /* ── NAV ── */
+            nav {
+                position: fixed;
+                top: 0;
+                width: 100%;
+                z-index: 100;
+                padding: 1.2rem 0;
+                transition: all 0.4s ease;
+            }
+            nav.scrolled {
+                background: rgba(12, 10, 20, 0.92);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                border-bottom: 1px solid var(--glass-border);
+                padding: 0.8rem 0;
+            }
+            nav .nav-inner {
+                max-width: 1400px;
+                margin: 0 auto;
+                padding: 0 3rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .logo {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 1.5rem;
+                letter-spacing: 0.12em;
+                color: var(--text-primary);
+                text-decoration: none;
+            }
+            .logo-warm {
+                color: var(--terracotta);
+            }
+            .logo-earth {
+                color: var(--sandalwood);
+            }
+            .nav-links {
+                list-style: none;
+                display: flex;
+                gap: 2.5rem;
+                align-items: center;
+            }
+            .nav-links a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-size: 0.82rem;
+                font-weight: 500;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                transition: color 0.3s;
+                position: relative;
+            }
+            .nav-links a::after {
+                content: "";
+                position: absolute;
+                bottom: -4px;
+                left: 0;
+                width: 0;
+                height: 1.5px;
+                background: var(--terracotta);
+                transition: width 0.3s;
+            }
+            .nav-links a:hover {
+                color: var(--text-primary);
+            }
+            .nav-links a:hover::after {
+                width: 100%;
+            }
+            .nav-cta {
+                background: linear-gradient(
+                    135deg,
+                    var(--terracotta),
+                    var(--henna)
+                ) !important;
+                color: var(--ivory) !important;
+                padding: 0.55rem 1.4rem;
+                border-radius: 50px;
+                font-weight: 700 !important;
+                font-size: 0.78rem !important;
+                transition:
+                    transform 0.3s,
+                    box-shadow 0.3s !important;
+            }
+            .nav-cta::after {
+                display: none !important;
+            }
+            .nav-cta:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px var(--terracotta-glow);
+            }
+            .mobile-toggle {
+                display: none;
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 0.5rem;
+            }
+            .mobile-toggle span {
+                display: block;
+                width: 22px;
+                height: 2px;
+                background: var(--text-primary);
+                margin: 5px 0;
+                transition: all 0.3s;
+            }
+
+            /* ── HERO ── */
+            .hero {
+                position: relative;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                z-index: 1;
+            }
+            .hero-bg {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+            }
+            .hero-gradient {
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(
+                        ellipse 70% 50% at 50% 40%,
+                        rgba(199, 91, 57, 0.06) 0%,
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        ellipse 50% 40% at 25% 65%,
+                        rgba(0, 109, 111, 0.04) 0%,
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        ellipse 40% 35% at 75% 30%,
+                        rgba(232, 163, 23, 0.04) 0%,
+                        transparent 70%
+                    );
+            }
+            .hero-jali {
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    circle,
+                    rgba(255, 240, 220, 0.025) 1px,
+                    transparent 1px
+                );
+                background-size: 40px 40px;
+                mask-image: radial-gradient(
+                    ellipse 60% 65% at 50% 45%,
+                    black 20%,
+                    transparent 70%
+                );
+                -webkit-mask-image: radial-gradient(
+                    ellipse 60% 65% at 50% 45%,
+                    black 20%,
+                    transparent 70%
+                );
+            }
+
+            .hero-content {
+                position: relative;
+                z-index: 2;
+                text-align: center;
+                max-width: 900px;
+                padding: 2rem;
+            }
+
+            .hero-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.45rem 1.1rem;
+                border-radius: 50px;
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                backdrop-filter: blur(10px);
+                font-size: 0.72rem;
+                font-weight: 500;
+                color: var(--text-secondary);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                margin-bottom: 2rem;
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            .hero-badge .dot {
+                width: 6px;
+                height: 6px;
+                background: var(--peacock-green);
+                border-radius: 50%;
+                animation: pulse-dot 2s ease-in-out infinite;
+            }
+            @keyframes pulse-dot {
+                0%,
+                100% {
+                    opacity: 1;
+                    box-shadow: 0 0 0 0 rgba(26, 138, 92, 0.4);
+                }
+                50% {
+                    opacity: 0.6;
+                    box-shadow: 0 0 0 6px transparent;
+                }
+            }
+
+            .hero-title {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: clamp(4rem, 12vw, 10rem);
+                line-height: 0.9;
+                letter-spacing: 0.02em;
+                margin-bottom: 1.5rem;
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            .hero-title .word {
+                display: inline-block;
+                overflow: hidden;
+            }
+            .hero-title .word span {
+                display: inline-block;
+                transform: translateY(110%);
+                transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .hero-title.animate .word span {
+                transform: translateY(0);
+            }
+            .hero-title .word:nth-child(2) span {
+                transition-delay: 0.12s;
+            }
+            .hero-title .word:nth-child(3) span {
+                transition-delay: 0.24s;
+            }
+            .title-mine {
+                background: linear-gradient(
+                    135deg,
+                    var(--terracotta),
+                    var(--marigold)
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .title-kraft {
+                color: var(--sandalwood);
+            }
+            .title-bharat {
+                background: linear-gradient(
+                    135deg,
+                    var(--peacock-blue),
+                    var(--peacock-green)
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .hero-subtitle {
+                font-size: clamp(1rem, 2vw, 1.2rem);
+                color: var(--text-secondary);
+                max-width: 540px;
+                margin: 0 auto 2.5rem;
+                line-height: 1.7;
+                font-weight: 300;
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            .hero-subtitle strong {
+                color: var(--marigold);
+                font-weight: 600;
+            }
+
+            .hero-actions {
+                display: flex;
+                gap: 1rem;
+                justify-content: center;
+                flex-wrap: wrap;
+                opacity: 0;
+                transform: translateY(30px);
+                align-items: center;
+            }
+
+            /* ── WAITLIST FORM ── */
+            .waitlist-form {
+                display: flex;
+                gap: 0;
+                border-radius: 60px;
+                overflow: hidden;
+                border: 1px solid var(--glass-border);
+                background: var(--glass-bg);
+                backdrop-filter: blur(12px);
+                max-width: 440px;
+                width: 100%;
+            }
+            .waitlist-input {
+                flex: 1;
+                padding: 0.9rem 1.5rem;
+                background: transparent;
+                border: none;
+                color: var(--text-primary);
+                font-family: "Inter", sans-serif;
+                font-size: 0.88rem;
+                outline: none;
+                min-width: 0;
+            }
+            .waitlist-input::placeholder {
+                color: var(--text-muted);
+            }
+            .waitlist-submit {
+                padding: 0.9rem 1.8rem;
+                background: linear-gradient(
+                    135deg,
+                    var(--terracotta),
+                    var(--henna)
+                );
+                color: var(--ivory);
+                font-family: "Inter", sans-serif;
+                font-size: 0.82rem;
+                font-weight: 700;
+                border: none;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                cursor: none;
+                transition: all 0.3s;
+                white-space: nowrap;
+            }
+            .waitlist-submit:hover {
+                box-shadow: 0 0 30px var(--terracotta-glow);
+            }
+
+            .waitlist-count {
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                margin-top: 0.8rem;
+                letter-spacing: 0.05em;
+            }
+            .waitlist-count strong {
+                color: var(--terracotta);
+                font-weight: 600;
+            }
+
+            .hero-scroll-indicator {
+                position: absolute;
+                bottom: 3rem;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.5rem;
+                opacity: 0;
+                animation: fadeInUp 1s ease 2.5s forwards;
+            }
+            .scroll-mouse {
+                width: 22px;
+                height: 36px;
+                border: 1.5px solid rgba(255, 240, 220, 0.15);
+                border-radius: 11px;
+                position: relative;
+            }
+            .scroll-mouse::after {
+                content: "";
+                position: absolute;
+                top: 6px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 3px;
+                height: 7px;
+                background: var(--terracotta);
+                border-radius: 2px;
+                animation: scrollWheel 2s ease-in-out infinite;
+            }
+            @keyframes scrollWheel {
+                0% {
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(0);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateX(-50%) translateY(12px);
+                }
+            }
+            .scroll-text {
+                font-size: 0.6rem;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+            }
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translate(-50%, 20px);
+                }
+                to {
+                    opacity: 0.5;
+                    transform: translate(-50%, 0);
+                }
+            }
+
+            /* ── DIVIDERS ── */
+            .wave-divider {
+                position: relative;
+                width: 100%;
+                overflow: hidden;
+                line-height: 0;
+                margin-top: -1px;
+            }
+            .wave-divider svg {
+                display: block;
+                width: 100%;
+                height: 70px;
+            }
+            .rangoli-divider {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1.5rem 2rem;
+                gap: 1rem;
+                position: relative;
+                z-index: 1;
+            }
+            .rangoli-line {
+                flex: 1;
+                max-width: 200px;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--terracotta),
+                    transparent
+                );
+                opacity: 0.25;
+            }
+            .rangoli-center {
+                position: relative;
+                width: 14px;
+                height: 14px;
+            }
+            .rangoli-center::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border: 1.5px solid var(--marigold);
+                border-radius: 50%;
+                opacity: 0.4;
+            }
+            .rangoli-center::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 4px;
+                height: 4px;
+                background: var(--terracotta);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                opacity: 0.5;
+            }
+            .rangoli-diamonds {
+                display: flex;
+                gap: 5px;
+            }
+            .rangoli-diamond {
+                width: 5px;
+                height: 5px;
+                background: var(--marigold);
+                transform: rotate(45deg);
+                opacity: 0.2;
+            }
+            .rangoli-diamond:nth-child(2) {
+                opacity: 0.35;
+                background: var(--terracotta);
+            }
+            .rangoli-diamond:nth-child(3) {
+                opacity: 0.15;
+                background: var(--peacock-blue);
+            }
+
+            /* ── ANIMATED SVG ICONS ── */
+            .anim-icon {
+                width: 52px;
+                height: 52px;
+                border-radius: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 1.3rem;
+            }
+            .anim-icon svg {
+                width: 26px;
+                height: 26px;
+            }
+            .anim-icon.icon-terracotta {
+                background: rgba(199, 91, 57, 0.1);
+                border: 1px solid rgba(199, 91, 57, 0.2);
+                color: var(--terracotta);
+            }
+            .anim-icon.icon-peacock {
+                background: rgba(0, 109, 111, 0.1);
+                border: 1px solid rgba(0, 109, 111, 0.2);
+                color: var(--peacock-blue);
+            }
+            .anim-icon.icon-marigold {
+                background: rgba(232, 163, 23, 0.1);
+                border: 1px solid rgba(232, 163, 23, 0.2);
+                color: var(--marigold);
+            }
+            .anim-icon.icon-lotus {
+                background: rgba(199, 121, 134, 0.1);
+                border: 1px solid rgba(199, 121, 134, 0.2);
+                color: var(--lotus-pink);
+            }
+
+            .anim-icon svg {
+                animation: iconFloat 3s ease-in-out infinite;
+            }
+            @keyframes iconFloat {
+                0%,
+                100% {
+                    transform: translateY(0);
+                }
+                50% {
+                    transform: translateY(-4px);
+                }
+            }
+            .bento-card:nth-child(2) .anim-icon svg {
+                animation-delay: 0.3s;
+            }
+            .bento-card:nth-child(3) .anim-icon svg {
+                animation-delay: 0.6s;
+            }
+            .bento-card:nth-child(4) .anim-icon svg {
+                animation-delay: 0.9s;
+            }
+            .bento-card:nth-child(5) .anim-icon svg {
+                animation-delay: 1.2s;
+            }
+            .bento-card:nth-child(6) .anim-icon svg {
+                animation-delay: 1.5s;
+            }
+
+            /* ── REVEAL ── */
+            .reveal {
+                opacity: 0;
+                transform: translateY(50px);
+                transition:
+                    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .reveal.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .reveal-scale {
+                opacity: 0;
+                transform: scale(0.92);
+                transition:
+                    opacity 0.8s ease,
+                    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .reveal-scale.visible {
+                opacity: 1;
+                transform: scale(1);
+            }
+            .stagger-1 {
+                transition-delay: 0.08s;
+            }
+            .stagger-2 {
+                transition-delay: 0.16s;
+            }
+            .stagger-3 {
+                transition-delay: 0.24s;
+            }
+            .stagger-4 {
+                transition-delay: 0.32s;
+            }
+            .stagger-5 {
+                transition-delay: 0.4s;
+            }
+            .stagger-6 {
+                transition-delay: 0.48s;
+            }
+
+            /* ── SECTIONS ── */
+            section {
+                position: relative;
+                z-index: 1;
+            }
+            .section-header {
+                text-align: center;
+                margin-bottom: 4rem;
+            }
+            .section-label {
+                font-family: "Press Start 2P", monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: var(--terracotta);
+                margin-bottom: 1rem;
+                display: block;
+            }
+            .section-title {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: clamp(2.5rem, 6vw, 4.5rem);
+                letter-spacing: 0.03em;
+                line-height: 1;
+                margin-bottom: 1rem;
+            }
+            .section-desc {
+                font-size: 1rem;
+                color: var(--text-secondary);
+                max-width: 480px;
+                margin: 0 auto;
+                line-height: 1.7;
+                font-weight: 300;
+            }
+
+            /* ── FEATURES ── */
+            .features {
+                padding: 8rem 2rem;
+                background: var(--bg-section);
+                position: relative;
+            }
+            .features::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    ellipse 50% 35% at 50% 0%,
+                    rgba(199, 91, 57, 0.03) 0%,
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+            .bento-grid {
+                max-width: 1200px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.25rem;
+            }
+            .bento-card {
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                border-radius: var(--radius);
+                padding: 2.5rem;
+                transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                position: relative;
+                overflow: hidden;
+            }
+            .bento-card:hover {
+                border-color: rgba(255, 240, 220, 0.12);
+                transform: translateY(-6px);
+                background: var(--glass-hover);
+            }
+            .bento-card.featured {
+                grid-column: span 2;
+            }
+            .bento-card h3 {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 1.5rem;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.6rem;
+            }
+            .bento-card p {
+                color: var(--text-secondary);
+                line-height: 1.7;
+                font-size: 0.9rem;
+            }
+            .card-glow {
+                position: absolute;
+                width: 180px;
+                height: 180px;
+                border-radius: 50%;
+                filter: blur(80px);
+                opacity: 0;
+                transition: opacity 0.5s;
+                pointer-events: none;
+            }
+            .bento-card:hover .card-glow {
+                opacity: 0.12;
+            }
+            .bento-card:nth-child(1) .card-glow {
+                background: var(--terracotta);
+                top: -40px;
+                right: -40px;
+            }
+            .bento-card:nth-child(2) .card-glow {
+                background: var(--peacock-blue);
+                top: -40px;
+                left: -40px;
+            }
+            .bento-card:nth-child(3) .card-glow {
+                background: var(--marigold);
+                bottom: -40px;
+                right: -40px;
+            }
+            .bento-card:nth-child(4) .card-glow {
+                background: var(--lotus-pink);
+                top: -40px;
+                left: -40px;
+            }
+            .bento-card:nth-child(5) .card-glow {
+                background: var(--peacock-green);
+                bottom: -40px;
+                right: -40px;
+            }
+            .bento-card:nth-child(6) .card-glow {
+                background: var(--marigold);
+                top: -40px;
+                right: -40px;
+            }
+
+            /* ── BIOMES ── */
+            .biomes {
+                padding: 8rem 2rem;
+                background: var(--bg-deep);
+                position: relative;
+            }
+            .biomes::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    ellipse 45% 30% at 50% 100%,
+                    rgba(0, 109, 111, 0.04) 0%,
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+            .biomes-grid {
+                max-width: 1200px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.25rem;
+            }
+            .biome-card {
+                position: relative;
+                height: 380px;
+                border-radius: var(--radius);
+                overflow: hidden;
+                cursor: none;
+                transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .biome-card:hover {
+                transform: scale(1.03);
+            }
+            .biome-visual {
+                position: absolute;
+                inset: 0;
+                transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .biome-card:hover .biome-visual {
+                transform: scale(1.12);
+            }
+            .biome-visual.thar {
+                background: linear-gradient(
+                    180deg,
+                    #2d1810 0%,
+                    #8b6914 30%,
+                    #d4a84b 60%,
+                    #edc9af 100%
+                );
+            }
+            .biome-visual.kerala {
+                background: linear-gradient(
+                    180deg,
+                    #0a2a1a 0%,
+                    #0d5e2e 30%,
+                    #17a34a 60%,
+                    #86efac 80%,
+                    #38bdf8 100%
+                );
+            }
+            .biome-visual.himalaya {
+                background: linear-gradient(
+                    180deg,
+                    #1e3a5f 0%,
+                    #4a6fa5 20%,
+                    #8db4d8 40%,
+                    #c8dff0 60%,
+                    #f0f5fa 80%,
+                    #fff 100%
+                );
+            }
+            .biome-visual.varanasi {
+                background: linear-gradient(
+                    180deg,
+                    #1a0a2e 0%,
+                    #4a1a5e 20%,
+                    #c4721a 50%,
+                    #fbbf24 70%,
+                    #ff8c00 100%
+                );
+            }
+            .biome-overlay {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    180deg,
+                    transparent 35%,
+                    rgba(0, 0, 0, 0.8) 100%
+                );
+            }
+            .biome-content {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 1.8rem 1.3rem;
+                z-index: 2;
+            }
+            .biome-tag {
+                font-family: "Press Start 2P", monospace;
+                font-size: 0.45rem;
+                color: var(--marigold);
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                margin-bottom: 0.4rem;
+                display: block;
+            }
+            .biome-content h3 {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 1.7rem;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.4rem;
+            }
+            .biome-content p {
+                color: rgba(255, 255, 255, 0.65);
+                font-size: 0.82rem;
+                line-height: 1.5;
+            }
+            .biome-card::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: var(--radius);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                pointer-events: none;
+                transition: border-color 0.3s;
+            }
+            .biome-card:hover::after {
+                border-color: rgba(255, 255, 255, 0.2);
+            }
+
+            /* ── MOBS ── */
+            .mobs {
+                padding: 8rem 2rem;
+                background: var(--bg-section);
+                position: relative;
+            }
+            .mobs::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    ellipse 35% 35% at 75% 50%,
+                    rgba(232, 163, 23, 0.03) 0%,
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+            .mobs-grid {
+                max-width: 1100px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.5rem;
+            }
+            .mob-card {
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                border-radius: var(--radius);
+                padding: 2rem 1.3rem;
+                text-align: center;
+                transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                position: relative;
+                overflow: hidden;
+                will-change: transform;
+            }
+            .mob-card:hover {
+                border-color: rgba(255, 240, 220, 0.15);
+                background: var(--glass-hover);
+            }
+            .mob-avatar {
+                width: 90px;
+                height: 90px;
+                margin: 0 auto 1.3rem;
+                border-radius: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+            }
+            .mob-avatar.elephant-bg {
+                background: linear-gradient(135deg, #3a3a48, #6a6a78);
+            }
+            .mob-avatar.tiger-bg {
+                background: linear-gradient(135deg, #a45a20, #d48830);
+            }
+            .mob-avatar.cobra-bg {
+                background: linear-gradient(135deg, #146840, #1da060);
+            }
+            .mob-avatar.peacock-bg {
+                background: linear-gradient(135deg, #1a4a60, #1a8a7a);
+            }
+
+            /* Animated SVG mob icons */
+            .mob-avatar svg {
+                width: 44px;
+                height: 44px;
+                animation: mobBreathe 3s ease-in-out infinite;
+            }
+            @keyframes mobBreathe {
+                0%,
+                100% {
+                    transform: scale(1) translateY(0);
+                }
+                50% {
+                    transform: scale(1.06) translateY(-2px);
+                }
+            }
+            .mob-card:nth-child(2) .mob-avatar svg {
+                animation-delay: 0.4s;
+            }
+            .mob-card:nth-child(3) .mob-avatar svg {
+                animation-delay: 0.8s;
+            }
+            .mob-card:nth-child(4) .mob-avatar svg {
+                animation-delay: 1.2s;
+            }
+
+            .mob-name {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 1.3rem;
+                letter-spacing: 0.08em;
+                margin-bottom: 0.3rem;
+            }
+            .mob-type {
+                font-family: "Press Start 2P", monospace;
+                font-size: 0.45rem;
+                letter-spacing: 0.1em;
+                margin-bottom: 0.7rem;
+                display: inline-block;
+                padding: 0.25rem 0.7rem;
+                border-radius: 50px;
+            }
+            .mob-type.friendly {
+                color: var(--peacock-green);
+                background: rgba(26, 138, 92, 0.12);
+            }
+            .mob-type.hostile {
+                color: var(--terracotta);
+                background: rgba(199, 91, 57, 0.12);
+            }
+            .mob-type.neutral {
+                color: var(--marigold);
+                background: rgba(232, 163, 23, 0.12);
+            }
+            .mob-type.passive {
+                color: var(--peacock-blue);
+                background: rgba(0, 109, 111, 0.12);
+            }
+            .mob-desc {
+                color: var(--text-secondary);
+                font-size: 0.82rem;
+                line-height: 1.5;
+            }
+            .mob-stats {
+                display: flex;
+                justify-content: center;
+                gap: 1.3rem;
+                margin-top: 1rem;
+                padding-top: 0.9rem;
+                border-top: 1px solid var(--glass-border);
+            }
+            .mob-stat-val {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 1.15rem;
+                color: var(--terracotta);
+            }
+            .mob-stat-label {
+                font-size: 0.55rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+            }
+
+            /* ── STATS ── */
+            .stats {
+                padding: 6rem 2rem;
+                background: var(--bg-deep);
+                position: relative;
+                overflow: hidden;
+            }
+            .stats::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 500px;
+                height: 500px;
+                background: radial-gradient(
+                    circle,
+                    rgba(199, 91, 57, 0.04) 0%,
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+            .stats-grid {
+                max-width: 1000px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.5rem;
+            }
+            .stat-card {
+                text-align: center;
+                padding: 2rem 1rem;
+                border-radius: var(--radius);
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                transition: all 0.3s;
+            }
+            .stat-card:hover {
+                border-color: rgba(199, 91, 57, 0.2);
+                transform: translateY(-4px);
+            }
+            .stat-number {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: clamp(2.5rem, 5vw, 3.5rem);
+                letter-spacing: 0.05em;
+                background: linear-gradient(
+                    135deg,
+                    var(--terracotta),
+                    var(--marigold)
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .stat-label {
+                color: var(--text-secondary);
+                font-size: 0.82rem;
+                margin-top: 0.2rem;
+                font-weight: 500;
+            }
+            .stat-bar {
+                width: 35px;
+                height: 2px;
+                background: linear-gradient(
+                    90deg,
+                    var(--terracotta),
+                    var(--marigold)
+                );
+                margin: 0.6rem auto 0;
+                border-radius: 2px;
+                opacity: 0.4;
+            }
+
+            /* ── DOWNLOAD / WAITLIST CTA ── */
+            .download {
+                padding: 10rem 2rem;
+                text-align: center;
+                background: var(--bg-section);
+                position: relative;
+                overflow: hidden;
+            }
+            .download::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    ellipse 45% 45% at 50% 50%,
+                    rgba(199, 91, 57, 0.05) 0%,
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+            .download-content {
+                position: relative;
+                z-index: 2;
+            }
+            .download-title {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: clamp(3rem, 8vw, 6rem);
+                letter-spacing: 0.03em;
+                line-height: 1;
+                margin-bottom: 1.5rem;
+            }
+            .download-title .highlight {
+                background: linear-gradient(
+                    135deg,
+                    var(--terracotta),
+                    var(--marigold)
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .download p {
+                color: var(--text-secondary);
+                font-size: 1.05rem;
+                margin-bottom: 2.5rem;
+                font-weight: 300;
+            }
+
+            .waitlist-form-lg {
+                display: flex;
+                gap: 0;
+                border-radius: 60px;
+                overflow: hidden;
+                border: 1px solid var(--glass-border);
+                background: var(--glass-bg);
+                backdrop-filter: blur(12px);
+                max-width: 520px;
+                margin: 0 auto;
+            }
+            .waitlist-form-lg .waitlist-input {
+                padding: 1.1rem 1.8rem;
+                font-size: 0.95rem;
+            }
+            .waitlist-form-lg .waitlist-submit {
+                padding: 1.1rem 2.2rem;
+                font-size: 0.88rem;
+            }
+
+            .platforms-row {
+                display: flex;
+                gap: 0.8rem;
+                justify-content: center;
+                flex-wrap: wrap;
+                margin-top: 2.5rem;
+            }
+            .platform-chip {
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.6rem 1.3rem;
+                border-radius: 60px;
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                color: var(--text-secondary);
+                font-size: 0.82rem;
+                font-weight: 500;
+                transition: all 0.3s;
+                cursor: none;
+            }
+            .platform-chip:hover {
+                border-color: rgba(199, 91, 57, 0.25);
+                color: var(--text-primary);
+                background: rgba(199, 91, 57, 0.05);
+                transform: translateY(-2px);
+            }
+            .platform-chip svg {
+                width: 16px;
+                height: 16px;
+                opacity: 0.6;
+            }
+
+            /* ── FOOTER ── */
+            footer {
+                padding: 4rem 2rem 2rem;
+                background: #06050c;
+                position: relative;
+                z-index: 1;
+            }
+            .footer-inner {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+            .footer-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                padding-bottom: 3rem;
+                border-bottom: 1px solid rgba(255, 240, 220, 0.05);
+                flex-wrap: wrap;
+                gap: 2rem;
+            }
+            .footer-brand .logo {
+                margin-bottom: 0.8rem;
+                display: inline-block;
+            }
+            .footer-brand p {
+                color: var(--text-muted);
+                font-size: 0.82rem;
+                max-width: 280px;
+                line-height: 1.6;
+            }
+            .footer-links-group {
+                display: flex;
+                gap: 3.5rem;
+                flex-wrap: wrap;
+            }
+            .footer-col h4 {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 1.05rem;
+                letter-spacing: 0.1em;
+                margin-bottom: 0.9rem;
+                color: var(--sandalwood);
+            }
+            .footer-col ul {
+                list-style: none;
+            }
+            .footer-col li {
+                margin-bottom: 0.5rem;
+            }
+            .footer-col a {
+                color: var(--text-muted);
+                text-decoration: none;
+                font-size: 0.82rem;
+                transition: color 0.3s;
+            }
+            .footer-col a:hover {
+                color: var(--terracotta);
+            }
+            .footer-lotus {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 1.8rem 0 1rem;
+                gap: 0.8rem;
+            }
+            .lotus-petal {
+                width: 8px;
+                height: 18px;
+                background: var(--lotus-pink);
+                border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+                opacity: 0.15;
+                transform-origin: bottom center;
+            }
+            .lotus-petal:nth-child(1) {
+                transform: rotate(-40deg);
+                opacity: 0.1;
+                height: 14px;
+            }
+            .lotus-petal:nth-child(2) {
+                transform: rotate(-20deg);
+                opacity: 0.13;
+                height: 16px;
+            }
+            .lotus-petal:nth-child(3) {
+                transform: rotate(0deg);
+                opacity: 0.18;
+            }
+            .lotus-petal:nth-child(4) {
+                transform: rotate(20deg);
+                opacity: 0.13;
+                height: 16px;
+            }
+            .lotus-petal:nth-child(5) {
+                transform: rotate(40deg);
+                opacity: 0.1;
+                height: 14px;
+            }
+            .footer-bottom {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding-top: 1.5rem;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            .footer-bottom p {
+                color: var(--text-muted);
+                font-size: 0.72rem;
+            }
+            .social-links {
+                display: flex;
+                gap: 0.8rem;
+            }
+            .social-link {
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-size: 0.8rem;
+                font-weight: 600;
+                transition: all 0.3s;
+            }
+            .social-link:hover {
+                border-color: var(--terracotta);
+                color: var(--terracotta);
+                transform: translateY(-3px);
+                box-shadow: 0 4px 15px var(--terracotta-glow);
+            }
+
+            /* ── RESPONSIVE ── */
+            @media (max-width: 1024px) {
+                .bento-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .bento-card.featured {
+                    grid-column: span 2;
+                }
+                .biomes-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .mobs-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (max-width: 768px) {
+                .nav-links {
+                    display: none;
+                }
+                .mobile-toggle {
+                    display: block;
+                }
+                nav .nav-inner {
+                    padding: 0 1.5rem;
+                }
+                .bento-grid {
+                    grid-template-columns: 1fr;
+                }
+                .bento-card.featured {
+                    grid-column: span 1;
+                }
+                .biomes-grid {
+                    grid-template-columns: 1fr;
+                }
+                .biome-card {
+                    height: 280px;
+                }
+                .mobs-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 1rem;
+                }
+                .stats-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .hero-title {
+                    font-size: clamp(3rem, 15vw, 6rem);
+                }
+                .footer-top {
+                    flex-direction: column;
+                }
+                .footer-bottom {
+                    flex-direction: column;
+                    text-align: center;
+                }
+                .waitlist-form,
+                .waitlist-form-lg {
+                    flex-direction: column;
+                    border-radius: 16px;
+                }
+                .waitlist-submit {
+                    border-radius: 0 0 16px 16px;
+                }
+            }
+            @media (max-width: 480px) {
+                .mobs-grid {
+                    grid-template-columns: 1fr;
+                }
+                .platforms-row {
+                    flex-direction: column;
+                    align-items: center;
+                }
+            }
+            /* ── PARALLAX LAYERS ── */
+            [data-parallax] {
+                will-change: transform;
+                transition: transform 0.05s linear;
+            }
+
+            /* ── FOLD REVEAL SECTIONS ── */
+            .fold-section {
+                perspective: 1200px;
+                perspective-origin: 50% 0%;
+            }
+
+            .fold-inner {
+                transform-origin: top center;
+                transform: rotateX(8deg) scale(0.96);
+                opacity: 0.3;
+                filter: brightness(0.6);
+                transition:
+                    transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+                    opacity 0.8s ease,
+                    filter 0.8s ease;
+                will-change: transform, opacity, filter;
+            }
+
+            .fold-section.unfolded .fold-inner {
+                transform: rotateX(0deg) scale(1);
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            /* ── BACKGROUND FORGED ALPHABETS (Devanagari / Sanskrit) ── */
+            .bg-alphabets {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                overflow: hidden;
+            }
+
+            .bg-char {
+                position: absolute;
+                font-family: "Bebas Neue", serif;
+                font-weight: 700;
+                color: transparent;
+                -webkit-text-stroke: 1px rgba(255, 240, 220, 0.025);
+                opacity: 0;
+                animation: charDrift 30s linear infinite;
+                will-change: transform, opacity;
+                user-select: none;
+                line-height: 1;
+            }
+
+            /* Staggered positioning and animation */
+            .bg-char:nth-child(1) {
+                font-size: 18vw;
+                left: 5%;
+                top: -10%;
+                animation-delay: 0s;
+                animation-duration: 35s;
+            }
+            .bg-char:nth-child(2) {
+                font-size: 14vw;
+                left: 70%;
+                top: -15%;
+                animation-delay: -5s;
+                animation-duration: 40s;
+            }
+            .bg-char:nth-child(3) {
+                font-size: 22vw;
+                left: 35%;
+                top: -20%;
+                animation-delay: -10s;
+                animation-duration: 45s;
+            }
+            .bg-char:nth-child(4) {
+                font-size: 12vw;
+                left: 85%;
+                top: -8%;
+                animation-delay: -15s;
+                animation-duration: 38s;
+            }
+            .bg-char:nth-child(5) {
+                font-size: 16vw;
+                left: 15%;
+                top: -12%;
+                animation-delay: -20s;
+                animation-duration: 42s;
+            }
+            .bg-char:nth-child(6) {
+                font-size: 20vw;
+                left: 55%;
+                top: -18%;
+                animation-delay: -25s;
+                animation-duration: 36s;
+            }
+            .bg-char:nth-child(7) {
+                font-size: 10vw;
+                left: 40%;
+                top: -6%;
+                animation-delay: -8s;
+                animation-duration: 50s;
+            }
+            .bg-char:nth-child(8) {
+                font-size: 15vw;
+                left: 0%;
+                top: -14%;
+                animation-delay: -12s;
+                animation-duration: 44s;
+            }
+            .bg-char:nth-child(9) {
+                font-size: 19vw;
+                left: 60%;
+                top: -22%;
+                animation-delay: -18s;
+                animation-duration: 48s;
+            }
+            .bg-char:nth-child(10) {
+                font-size: 13vw;
+                left: 25%;
+                top: -10%;
+                animation-delay: -30s;
+                animation-duration: 52s;
+            }
+            .bg-char:nth-child(11) {
+                font-size: 17vw;
+                left: 80%;
+                top: -16%;
+                animation-delay: -22s;
+                animation-duration: 39s;
+            }
+            .bg-char:nth-child(12) {
+                font-size: 11vw;
+                left: 48%;
+                top: -8%;
+                animation-delay: -28s;
+                animation-duration: 46s;
+            }
+
+            @keyframes charDrift {
+                0% {
+                    transform: translateY(0) rotate(0deg) scale(0.95);
+                    opacity: 0;
+                }
+                5% {
+                    opacity: 1;
+                }
+                90% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(calc(100vh + 30vw)) rotate(8deg)
+                        scale(1.05);
+                    opacity: 0;
+                }
+            }
+
+            /* Some chars get a subtle colored stroke */
+            .bg-char.stroke-terracotta {
+                -webkit-text-stroke-color: rgba(199, 91, 57, 0.03);
+            }
+            .bg-char.stroke-marigold {
+                -webkit-text-stroke-color: rgba(232, 163, 23, 0.025);
+            }
+            .bg-char.stroke-peacock {
+                -webkit-text-stroke-color: rgba(0, 109, 111, 0.025);
+            }
+            .bg-char.stroke-lotus {
+                -webkit-text-stroke-color: rgba(199, 121, 134, 0.02);
+            }
+
+            /* ── PARALLAX SECTION TITLES — move slower ── */
+            .parallax-title {
+                will-change: transform;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                }
+                .reveal,
+                .reveal-scale {
+                    opacity: 1;
+                    transform: none;
+                }
+                .fold-inner {
+                    transform: none;
+                    opacity: 1;
+                    filter: none;
+                }
+                .bg-char {
+                    display: none;
+                }
+                .cursor-dot,
+                .cursor-ring {
+                    display: none;
+                }
+                body {
+                    cursor: auto;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- LOADER -->
+        <div class="loader" id="loader">
+            <div class="loader-mandala"><div class="loader-petal"></div></div>
+            <div class="loader-title">MINEKRAFT</div>
+            <div class="loader-bar-track">
+                <div class="loader-bar-fill" id="loader-fill"></div>
+            </div>
+            <div class="loader-percent" id="loader-percent">0%</div>
+        </div>
+
+        <!-- CURSOR -->
+        <div class="cursor-dot" id="cursor-dot"></div>
+        <div class="cursor-ring" id="cursor-ring"></div>
+
+        <!-- SCROLL PROGRESS -->
+        <div class="scroll-progress" id="scroll-progress"></div>
+
+        <!-- BACKGROUND FORGED ALPHABETS (Devanagari / Sanskrit characters) -->
+        <div class="bg-alphabets" id="bg-alphabets" aria-hidden="true">
+            <span class="bg-char stroke-terracotta">&#x0905;</span
+            ><!-- अ -->
+            <span class="bg-char stroke-marigold">&#x0915;</span
+            ><!-- क -->
+            <span class="bg-char stroke-peacock">&#x0938;</span
+            ><!-- स -->
+            <span class="bg-char stroke-lotus">&#x092E;</span
+            ><!-- म -->
+            <span class="bg-char stroke-terracotta">&#x0936;</span
+            ><!-- श -->
+            <span class="bg-char stroke-marigold">&#x0927;</span
+            ><!-- ध -->
+            <span class="bg-char stroke-peacock">&#x0924;</span
+            ><!-- त -->
+            <span class="bg-char stroke-lotus">&#x092D;</span
+            ><!-- भ -->
+            <span class="bg-char stroke-terracotta">&#x0930;</span
+            ><!-- र -->
+            <span class="bg-char stroke-marigold">&#x0928;</span
+            ><!-- न -->
+            <span class="bg-char stroke-peacock">&#x0913;</span
+            ><!-- ओ -->
+            <span class="bg-char stroke-lotus">&#x0939;</span
+            ><!-- ह -->
+        </div>
+
+        <!-- THREE.JS CANVAS -->
+        <canvas id="three-canvas"></canvas>
+
+        <!-- NAV -->
+        <nav id="navbar">
+            <div class="nav-inner">
+                <a href="#" class="logo"
+                    ><span class="logo-warm">MINE</span
+                    ><span class="logo-earth">KRAFT</span>&nbsp;<span
+                        style="color: var(--peacock-blue)"
+                        >BHARAT</span
+                    ></a
+                >
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#biomes">Biomes</a></li>
+                    <li><a href="#mobs">Creatures</a></li>
+                    <li>
+                        <a href="#download" class="nav-cta">Join Waitlist</a>
+                    </li>
+                </ul>
+                <button
+                    class="mobile-toggle"
+                    id="mobile-toggle"
+                    aria-label="Menu"
+                >
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <section class="hero" id="hero">
+            <div class="hero-bg">
+                <div class="hero-gradient"></div>
+                <div class="hero-jali"></div>
+            </div>
+            <div class="hero-content" data-parallax="0.25">
+                <div class="hero-badge" id="hero-badge">
+                    <span class="dot"></span> Coming Soon &mdash; Join the
+                    Waitlist
+                </div>
+                <h1 class="hero-title" id="hero-title">
+                    <span class="word"
+                        ><span class="title-mine">Mine</span></span
+                    ><span class="word"
+                        ><span class="title-kraft">Kraft</span></span
+                    ><br />
+                    <span class="word"
+                        ><span class="title-bharat">Bharat</span></span
+                    >
+                </h1>
+                <p class="hero-subtitle" id="hero-subtitle">
+                    Build the <strong>Taj Mahal</strong>. Survive the
+                    <strong>Thar Desert</strong>. Tame the
+                    <strong>Royal Bengal Tiger</strong>. Craft your destiny in
+                    the land of a billion blocks.
+                </p>
+                <div class="hero-actions" id="hero-actions">
+                    <form
+                        class="waitlist-form"
+                        onsubmit="
+                            event.preventDefault();
+                            this.querySelector('.waitlist-submit').textContent =
+                                'Joined!';
+                            this.querySelector('.waitlist-input').value = '';
+                        "
+                    >
+                        <input
+                            type="email"
+                            class="waitlist-input"
+                            placeholder="Enter your email"
+                            required
+                        />
+                        <button type="submit" class="waitlist-submit">
+                            Join Waitlist
+                        </button>
+                    </form>
+                </div>
+                <p
+                    class="waitlist-count"
+                    id="hero-waitlist-count"
+                    style="opacity: 0; transform: translateY(10px)"
+                >
+                    <strong>12,847</strong> players already on the waitlist
+                </p>
+            </div>
+            <div class="hero-scroll-indicator">
+                <div class="scroll-mouse"></div>
+                <span class="scroll-text">Scroll to explore</span>
+            </div>
+        </section>
+
+        <!-- DIVIDER -->
+        <div class="rangoli-divider">
+            <div class="rangoli-diamonds">
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+            </div>
+            <div class="rangoli-line"></div>
+            <div class="rangoli-center"></div>
+            <div class="rangoli-line"></div>
+            <div class="rangoli-diamonds">
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+            </div>
+        </div>
+
+        <!-- FEATURES -->
+        <section
+            class="features fold-section"
+            id="features"
+            data-fold-delay="100"
+        >
+            <div class="fold-inner">
+                <div class="section-header reveal" data-parallax="0.15">
+                    <span class="section-label">What Makes It Desi</span>
+                    <h2 class="section-title">
+                        Built Different. Built Indian.
+                    </h2>
+                    <p class="section-desc">
+                        Every block, biome, and creature &mdash; reimagined
+                        through India's incredible cultural diversity.
+                    </p>
+                </div>
+                <div class="bento-grid">
+                    <div class="bento-card featured reveal stagger-1">
+                        <div class="card-glow"></div>
+                        <div class="anim-icon icon-terracotta">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M3 21h18" />
+                                <path d="M5 21V7l7-4 7 4v14" />
+                                <path d="M9 21v-6h6v6" />
+                                <path d="M10 11h.01M14 11h.01" />
+                            </svg>
+                        </div>
+                        <h3>Iconic Monuments</h3>
+                        <p>
+                            Build pixel-perfect replicas of the Taj Mahal, Hawa
+                            Mahal, Qutub Minar, Meenakshi Temple, Konark Sun
+                            Temple, and 50+ Indian landmarks with dedicated
+                            sandstone, marble, and laterite block sets.
+                        </p>
+                    </div>
+                    <div class="bento-card reveal stagger-2">
+                        <div class="card-glow"></div>
+                        <div class="anim-icon icon-peacock">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path
+                                    d="M12 2a5 5 0 0 1 5 5c0 2-1 3-2 4l-3 3-3-3c-1-1-2-2-2-4a5 5 0 0 1 5-5z"
+                                />
+                                <path d="M12 14v8" />
+                                <path d="M8 18h8" />
+                                <circle cx="12" cy="6" r="1" />
+                            </svg>
+                        </div>
+                        <h3>Desi Food & Farming</h3>
+                        <p>
+                            Grow basmati rice, turmeric, mangoes and sugarcane.
+                            Cook biryani, dosa, butter chicken and masala chai
+                            for powerful buffs.
+                        </p>
+                    </div>
+                    <div class="bento-card reveal stagger-3">
+                        <div class="card-glow"></div>
+                        <div class="anim-icon icon-marigold">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M12 2v4" />
+                                <path d="m4.93 4.93 2.83 2.83" />
+                                <path d="M2 12h4" />
+                                <path d="m4.93 19.07 2.83-2.83" />
+                                <path d="M12 18v4" />
+                                <path d="m19.07 19.07-2.83-2.83" />
+                                <path d="M22 12h-4" />
+                                <path d="m19.07 4.93-2.83 2.83" />
+                                <circle cx="12" cy="12" r="4" />
+                            </svg>
+                        </div>
+                        <h3>Festival Events</h3>
+                        <p>
+                            Celebrate Diwali with fireworks, play Holi with
+                            colour splash effects, fly kites on Makar Sankranti.
+                            Limited-time loot drops every festival.
+                        </p>
+                    </div>
+                    <div class="bento-card reveal stagger-4">
+                        <div class="card-glow"></div>
+                        <div class="anim-icon icon-lotus">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path
+                                    d="M14.5 12.5 18 6c0 0 4 6.5 0 12-1.5 2-4 3-6 3s-4.5-1-6-3c-4-5.5 0-12 0-12l3.5 6.5"
+                                />
+                                <path
+                                    d="M12 22c-2-2-3-5-3-8.5C9 9 12 2 12 2s3 7 3 11.5c0 3.5-1 6.5-3 8.5z"
+                                />
+                            </svg>
+                        </div>
+                        <h3>Warrior Classes</h3>
+                        <p>
+                            Choose your path: Rajput Warrior, Maratha Commander,
+                            Chola Naval Captain, or Gupta Scholar. Each with
+                            unique abilities and crafting trees.
+                        </p>
+                    </div>
+                    <div class="bento-card featured reveal stagger-5">
+                        <div class="card-glow"></div>
+                        <div class="anim-icon icon-peacock">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M9 18V5l12-2v13" />
+                                <circle cx="6" cy="18" r="3" />
+                                <circle cx="18" cy="16" r="3" />
+                            </svg>
+                        </div>
+                        <h3>Fusion Soundtrack</h3>
+                        <p>
+                            An original score blending classical ragas, tabla
+                            rhythms, and sitar melodies with ambient chiptune.
+                            Dynamic music shifts based on biome, time of day,
+                            and combat intensity.
+                        </p>
+                    </div>
+                    <div class="bento-card reveal stagger-6">
+                        <div class="card-glow"></div>
+                        <div class="anim-icon icon-terracotta">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M15 3.13a4 4 0 0 1 0 7.75" />
+                                <path d="M8 21v-2a4 4 0 0 0-4-4H3" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M17 21H1" />
+                            </svg>
+                        </div>
+                        <h3>Indian Wildlife</h3>
+                        <p>
+                            100+ native species. Bengal Tigers, Asian Elephants,
+                            King Cobras, Peacocks, Snow Leopards, Gharials, and
+                            more in their natural biomes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- /fold-inner -->
+        </section>
+
+        <div class="wave-divider">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+                <path
+                    fill="#050510"
+                    d="M0,60 C240,120 480,0 720,60 C960,120 1200,0 1440,60 L1440,120 L0,120Z"
+                    opacity="0.5"
+                />
+                <path
+                    fill="#050510"
+                    d="M0,80 C360,30 720,100 1080,50 C1260,30 1380,60 1440,80 L1440,120 L0,120Z"
+                />
+            </svg>
+        </div>
+
+        <!-- BIOMES -->
+        <section class="biomes fold-section" id="biomes" data-fold-delay="200">
+            <div class="fold-inner">
+                <div class="section-header reveal" data-parallax="0.12">
+                    <span class="section-label">Explore the Subcontinent</span>
+                    <h2 class="section-title">29 Handcrafted Biomes</h2>
+                    <p class="section-desc">
+                        From frozen Himalayan peaks to tropical backwaters
+                        &mdash; every corner of India awaits.
+                    </p>
+                </div>
+                <div class="biomes-grid" data-parallax="0.05">
+                    <div class="biome-card reveal stagger-1">
+                        <div class="biome-visual thar"></div>
+                        <div class="biome-overlay"></div>
+                        <div class="biome-content">
+                            <span class="biome-tag">Desert</span>
+                            <h3>Thar Desert</h3>
+                            <p>
+                                Sand dunes, desert temples, camel caravans, and
+                                hidden oases.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="biome-card reveal stagger-2">
+                        <div class="biome-visual kerala"></div>
+                        <div class="biome-overlay"></div>
+                        <div class="biome-content">
+                            <span class="biome-tag">Tropical</span>
+                            <h3>Kerala Backwaters</h3>
+                            <p>
+                                Lush waterways, houseboats, coconut groves, and
+                                monsoons.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="biome-card reveal stagger-3">
+                        <div class="biome-visual himalaya"></div>
+                        <div class="biome-overlay"></div>
+                        <div class="biome-content">
+                            <span class="biome-tag">Alpine</span>
+                            <h3>Himalayan Peaks</h3>
+                            <p>
+                                Snow summits, monasteries, yak herds, avalanche
+                                hazards.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="biome-card reveal stagger-4">
+                        <div class="biome-visual varanasi"></div>
+                        <div class="biome-overlay"></div>
+                        <div class="biome-content">
+                            <span class="biome-tag">Sacred</span>
+                            <h3>Varanasi Ghats</h3>
+                            <p>
+                                Ancient riverside steps, floating diyas,
+                                mystical NPCs.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /fold-inner -->
+        </section>
+
+        <div class="rangoli-divider">
+            <div class="rangoli-diamonds">
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+            </div>
+            <div class="rangoli-line"></div>
+            <div class="rangoli-center"></div>
+            <div class="rangoli-line"></div>
+            <div class="rangoli-diamonds">
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+            </div>
+        </div>
+
+        <!-- MOBS -->
+        <section class="mobs fold-section" id="mobs" data-fold-delay="200">
+            <div class="fold-inner">
+                <div class="section-header reveal" data-parallax="0.1">
+                    <span class="section-label">Creatures of Bharat</span>
+                    <h2 class="section-title">Desi Mobs</h2>
+                    <p class="section-desc">
+                        Unique creatures inspired by India's legendary wildlife.
+                    </p>
+                </div>
+                <div class="mobs-grid">
+                    <div class="mob-card reveal stagger-1" data-tilt>
+                        <div class="mob-avatar elephant-bg">
+                            <svg
+                                viewBox="0 0 64 64"
+                                fill="none"
+                                stroke="#d0d0d8"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <ellipse cx="32" cy="28" rx="18" ry="16" />
+                                <path d="M14 28c-4 2-6 8-5 16" />
+                                <path d="M50 28c4 2 6 8 5 16" />
+                                <circle cx="24" cy="24" r="2" fill="#d0d0d8" />
+                                <circle cx="40" cy="24" r="2" fill="#d0d0d8" />
+                                <path d="M32 32c0 6-2 14-2 14" />
+                                <path d="M20 44v6" />
+                                <path d="M28 44v6" />
+                                <path d="M36 44v6" />
+                                <path d="M44 44v6" />
+                            </svg>
+                        </div>
+                        <div class="mob-name">Royal Elephant</div>
+                        <span class="mob-type friendly">Tameable</span>
+                        <p class="mob-desc">
+                            Mount it, load chests on it, and charge through
+                            walls.
+                        </p>
+                        <div class="mob-stats">
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">200</div>
+                                <div class="mob-stat-label">HP</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">18</div>
+                                <div class="mob-stat-label">ATK</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">S</div>
+                                <div class="mob-stat-label">Tier</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mob-card reveal stagger-2" data-tilt>
+                        <div class="mob-avatar tiger-bg">
+                            <svg
+                                viewBox="0 0 64 64"
+                                fill="none"
+                                stroke="#fff3e0"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <ellipse cx="32" cy="26" rx="16" ry="12" />
+                                <path d="M16 18l-4-8 6 4" />
+                                <path d="M48 18l4-8-6 4" />
+                                <circle
+                                    cx="26"
+                                    cy="24"
+                                    r="1.5"
+                                    fill="#fff3e0"
+                                />
+                                <circle
+                                    cx="38"
+                                    cy="24"
+                                    r="1.5"
+                                    fill="#fff3e0"
+                                />
+                                <path d="M28 30h8" />
+                                <path d="M24 20v-2" />
+                                <path d="M32 19v-2" />
+                                <path d="M40 20v-2" />
+                                <path d="M20 38c-2 4-2 10 0 14" />
+                                <path d="M44 38c2 4 2 10 0 14" />
+                                <path d="M28 38v14" />
+                                <path d="M36 38v14" />
+                                <ellipse cx="32" cy="38" rx="14" ry="8" />
+                            </svg>
+                        </div>
+                        <div class="mob-name">Bengal Tiger</div>
+                        <span class="mob-type hostile">Boss Mob</span>
+                        <p class="mob-desc">
+                            Stalks the Sundarbans. Drops legendary striped armor
+                            set.
+                        </p>
+                        <div class="mob-stats">
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">350</div>
+                                <div class="mob-stat-label">HP</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">32</div>
+                                <div class="mob-stat-label">ATK</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">SS</div>
+                                <div class="mob-stat-label">Tier</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mob-card reveal stagger-3" data-tilt>
+                        <div class="mob-avatar cobra-bg">
+                            <svg
+                                viewBox="0 0 64 64"
+                                fill="none"
+                                stroke="#a8e6cf"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <path
+                                    d="M32 10c-8 0-14 6-14 14h28c0-8-6-14-14-14z"
+                                />
+                                <path d="M22 24c0 6-4 16-4 28" />
+                                <path d="M42 24c0 6 4 16 4 28" />
+                                <path d="M32 24v28" />
+                                <circle
+                                    cx="27"
+                                    cy="20"
+                                    r="1.5"
+                                    fill="#a8e6cf"
+                                />
+                                <circle
+                                    cx="37"
+                                    cy="20"
+                                    r="1.5"
+                                    fill="#a8e6cf"
+                                />
+                                <path d="M29 28l3 4 3-4" />
+                            </svg>
+                        </div>
+                        <div class="mob-name">King Cobra</div>
+                        <span class="mob-type neutral">Neutral</span>
+                        <p class="mob-desc">
+                            Venomous but charmable with a been flute. Guards
+                            jungle temples.
+                        </p>
+                        <div class="mob-stats">
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">80</div>
+                                <div class="mob-stat-label">HP</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">45</div>
+                                <div class="mob-stat-label">ATK</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">A</div>
+                                <div class="mob-stat-label">Tier</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mob-card reveal stagger-4" data-tilt>
+                        <div class="mob-avatar peacock-bg">
+                            <svg
+                                viewBox="0 0 64 64"
+                                fill="none"
+                                stroke="#80deea"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <circle cx="32" cy="20" r="6" />
+                                <path d="M32 26v16" />
+                                <path d="M26 42h12" />
+                                <circle cx="30" cy="18" r="1" fill="#80deea" />
+                                <circle cx="34" cy="18" r="1" fill="#80deea" />
+                                <path d="M20 14c-6-8-2-14 4-12" />
+                                <path d="M44 14c6-8 2-14-4-12" />
+                                <path d="M16 20c-10-4-8-14 0-12" />
+                                <path d="M48 20c10-4 8-14 0-12" />
+                                <path d="M28 42l-4 10" />
+                                <path d="M36 42l4 10" />
+                            </svg>
+                        </div>
+                        <div class="mob-name">Peacock</div>
+                        <span class="mob-type passive">Passive</span>
+                        <p class="mob-desc">
+                            National bird. Dances in rain granting luck buffs to
+                            nearby players.
+                        </p>
+                        <div class="mob-stats">
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">40</div>
+                                <div class="mob-stat-label">HP</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">5</div>
+                                <div class="mob-stat-label">ATK</div>
+                            </div>
+                            <div class="mob-stat">
+                                <div class="mob-stat-val">B</div>
+                                <div class="mob-stat-label">Tier</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /fold-inner -->
+        </section>
+
+        <div class="wave-divider">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+                <path
+                    fill="#050510"
+                    d="M0,40 C480,100 960,0 1440,60 L1440,120 L0,120Z"
+                    opacity="0.5"
+                />
+                <path
+                    fill="#050510"
+                    d="M0,80 C240,20 720,110 1440,40 L1440,120 L0,120Z"
+                />
+            </svg>
+        </div>
+
+        <!-- STATS -->
+        <section class="stats" id="stats">
+            <div class="stats-grid">
+                <div class="stat-card reveal stagger-1">
+                    <div
+                        class="stat-number"
+                        data-target="12847"
+                        data-suffix="+"
+                    >
+                        0
+                    </div>
+                    <div class="stat-label">On Waitlist</div>
+                    <div class="stat-bar"></div>
+                </div>
+                <div class="stat-card reveal stagger-2">
+                    <div class="stat-number" data-target="29">0</div>
+                    <div class="stat-label">Indian Biomes</div>
+                    <div class="stat-bar"></div>
+                </div>
+                <div class="stat-card reveal stagger-3">
+                    <div class="stat-number" data-target="100" data-suffix="+">
+                        0
+                    </div>
+                    <div class="stat-label">Desi Mobs</div>
+                    <div class="stat-bar"></div>
+                </div>
+                <div class="stat-card reveal stagger-4">
+                    <div class="stat-number" data-target="500" data-suffix="+">
+                        0
+                    </div>
+                    <div class="stat-label">Unique Blocks</div>
+                    <div class="stat-bar"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="rangoli-divider">
+            <div class="rangoli-diamonds">
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+            </div>
+            <div class="rangoli-line"></div>
+            <div class="rangoli-center"></div>
+            <div class="rangoli-line"></div>
+            <div class="rangoli-diamonds">
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+                <div class="rangoli-diamond"></div>
+            </div>
+        </div>
+
+        <!-- DOWNLOAD / WAITLIST -->
+        <section
+            class="download fold-section"
+            id="download"
+            data-fold-delay="150"
+        >
+            <div class="fold-inner">
+                <div class="download-content reveal" data-parallax="0.08">
+                    <span class="section-label" style="margin-bottom: 1.5rem"
+                        >Be the First to Play</span
+                    >
+                    <h2 class="download-title">
+                        Ready to <span class="highlight">Craft Bharat</span>?
+                    </h2>
+                    <p>
+                        Join the waitlist. Be the first to know when we launch.
+                    </p>
+                    <form
+                        class="waitlist-form-lg"
+                        onsubmit="
+                            event.preventDefault();
+                            this.querySelector('.waitlist-submit').textContent =
+                                'You\'re In!';
+                            this.querySelector('.waitlist-input').value = '';
+                        "
+                    >
+                        <input
+                            type="email"
+                            class="waitlist-input"
+                            placeholder="your.email@example.com"
+                            required
+                        />
+                        <button type="submit" class="waitlist-submit">
+                            Join Waitlist
+                        </button>
+                    </form>
+                    <div class="platforms-row">
+                        <div class="platform-chip">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"
+                                />
+                            </svg>
+                            Windows
+                        </div>
+                        <div class="platform-chip">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"
+                                />
+                            </svg>
+                            macOS / iOS
+                        </div>
+                        <div class="platform-chip">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M17.523 2H6.477A4.477 4.477 0 0 0 2 6.477v11.046A4.477 4.477 0 0 0 6.477 22h11.046A4.477 4.477 0 0 0 22 17.523V6.477A4.477 4.477 0 0 0 17.523 2z"
+                                />
+                            </svg>
+                            Android
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /fold-inner -->
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="footer-inner">
+                <div class="footer-top">
+                    <div class="footer-brand">
+                        <a href="#" class="logo"
+                            ><span class="logo-warm">MINE</span
+                            ><span class="logo-earth">KRAFT</span>&nbsp;<span
+                                style="color: var(--peacock-blue)"
+                                >BHARAT</span
+                            ></a
+                        >
+                        <p>
+                            The ultimate Indian sandbox experience. Built with
+                            blocks and pride in India.
+                        </p>
+                    </div>
+                    <div class="footer-links-group">
+                        <div class="footer-col">
+                            <h4>Game</h4>
+                            <ul>
+                                <li><a href="#">Features</a></li>
+                                <li><a href="#">Biomes</a></li>
+                                <li><a href="#">Creatures</a></li>
+                                <li><a href="#">Changelog</a></li>
+                            </ul>
+                        </div>
+                        <div class="footer-col">
+                            <h4>Community</h4>
+                            <ul>
+                                <li><a href="#">Discord</a></li>
+                                <li><a href="#">Reddit</a></li>
+                                <li><a href="#">Wiki</a></li>
+                                <li><a href="#">Creators</a></li>
+                            </ul>
+                        </div>
+                        <div class="footer-col">
+                            <h4>Support</h4>
+                            <ul>
+                                <li><a href="#">Help Center</a></li>
+                                <li><a href="#">Bug Report</a></li>
+                                <li><a href="#">Contact</a></li>
+                                <li><a href="#">Status</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-lotus">
+                    <div class="lotus-petal"></div>
+                    <div class="lotus-petal"></div>
+                    <div class="lotus-petal"></div>
+                    <div class="lotus-petal"></div>
+                    <div class="lotus-petal"></div>
+                </div>
+                <div class="footer-bottom">
+                    <p>
+                        2026 MineKraft Bharat. Fan project. Not affiliated with
+                        Mojang or Microsoft.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Discord"
+                            >D</a
+                        >
+                        <a href="#" class="social-link" aria-label="Twitter"
+                            >X</a
+                        >
+                        <a href="#" class="social-link" aria-label="YouTube"
+                            >Y</a
+                        >
+                        <a href="#" class="social-link" aria-label="Instagram"
+                            >I</a
+                        >
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════════════ -->
+        <script>
+            // ── LOADER ──
+            (function () {
+                const fill = document.getElementById("loader-fill"),
+                    pct = document.getElementById("loader-percent"),
+                    loader = document.getElementById("loader");
+                let p = 0;
+                function tick() {
+                    p += Math.random() * 15 + 5;
+                    if (p > 100) p = 100;
+                    fill.style.width = p + "%";
+                    pct.textContent = Math.floor(p) + "%";
+                    if (p < 100) {
+                        setTimeout(tick, 150 + Math.random() * 200);
+                    } else {
+                        setTimeout(() => {
+                            loader.classList.add("hidden");
+                            document.body.style.overflow = "";
+                            initHero();
+                        }, 400);
+                    }
+                }
+                document.body.style.overflow = "hidden";
+                setTimeout(tick, 300);
+            })();
+
+            function initHero() {
+                const t = document.getElementById("hero-title"),
+                    b = document.getElementById("hero-badge"),
+                    s = document.getElementById("hero-subtitle"),
+                    a = document.getElementById("hero-actions"),
+                    w = document.getElementById("hero-waitlist-count");
+                setTimeout(() => {
+                    b.style.transition = "opacity .8s,transform .8s";
+                    b.style.opacity = "1";
+                    b.style.transform = "translateY(0)";
+                }, 200);
+                setTimeout(() => {
+                    t.style.opacity = "1";
+                    t.style.transform = "translateY(0)";
+                    t.style.transition = "opacity .01s";
+                    t.classList.add("animate");
+                }, 500);
+                setTimeout(() => {
+                    s.style.transition = "opacity .8s,transform .8s";
+                    s.style.opacity = "1";
+                    s.style.transform = "translateY(0)";
+                }, 900);
+                setTimeout(() => {
+                    a.style.transition = "opacity .8s,transform .8s";
+                    a.style.opacity = "1";
+                    a.style.transform = "translateY(0)";
+                }, 1200);
+                setTimeout(() => {
+                    w.style.transition = "opacity .8s,transform .8s";
+                    w.style.opacity = "1";
+                    w.style.transform = "translateY(0)";
+                }, 1600);
+            }
+
+            // ── CURSOR ──
+            (function () {
+                if ("ontouchstart" in window) return;
+                const dot = document.getElementById("cursor-dot"),
+                    ring = document.getElementById("cursor-ring");
+                let mx = 0,
+                    my = 0,
+                    rx = 0,
+                    ry = 0;
+                document.addEventListener("mousemove", (e) => {
+                    mx = e.clientX;
+                    my = e.clientY;
+                    dot.style.left = mx - 3 + "px";
+                    dot.style.top = my - 3 + "px";
+                });
+                function anim() {
+                    rx += (mx - rx) * 0.15;
+                    ry += (my - ry) * 0.15;
+                    ring.style.left = rx - 18 + "px";
+                    ring.style.top = ry - 18 + "px";
+                    requestAnimationFrame(anim);
+                }
+                anim();
+                document
+                    .querySelectorAll(
+                        "a,button,.bento-card,.biome-card,.mob-card,.platform-chip,.social-link,.waitlist-submit",
+                    )
+                    .forEach((el) => {
+                        el.addEventListener("mouseenter", () =>
+                            ring.classList.add("hovering"),
+                        );
+                        el.addEventListener("mouseleave", () =>
+                            ring.classList.remove("hovering"),
+                        );
+                    });
+            })();
+
+            // ── THREE.JS — Floating Cultural Blocks with Simple Physics ──
+            (function () {
+                const canvas = document.getElementById("three-canvas");
+                const renderer = new THREE.WebGLRenderer({
+                    canvas,
+                    alpha: true,
+                    antialias: true,
+                });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(
+                    50,
+                    window.innerWidth / window.innerHeight,
+                    0.1,
+                    100,
+                );
+                camera.position.z = 18;
+
+                // Soft ambient + directional light
+                scene.add(new THREE.AmbientLight(0xfff0e0, 0.4));
+                const dirLight = new THREE.DirectionalLight(0xffeedd, 0.6);
+                dirLight.position.set(5, 10, 7);
+                scene.add(dirLight);
+
+                const pointLight = new THREE.PointLight(0xc75b39, 0.5, 30);
+                pointLight.position.set(-5, 3, 5);
+                scene.add(pointLight);
+
+                // Cultural color palette for blocks
+                const blockColors = [
+                    0xc75b39, 0xe8a317, 0x006d6f, 0xc77986, 0xd2b48c, 0x8b2500,
+                    0x1a8a5c, 0xd4a017,
+                ];
+
+                // Physics state for each block
+                const blocks = [];
+                const BLOCK_COUNT = 18;
+
+                for (let i = 0; i < BLOCK_COUNT; i++) {
+                    const size = 0.3 + Math.random() * 0.6;
+                    const geo =
+                        Math.random() > 0.3
+                            ? new THREE.BoxGeometry(size, size, size)
+                            : new THREE.OctahedronGeometry(size * 0.6, 0);
+
+                    const mat = new THREE.MeshPhysicalMaterial({
+                        color: blockColors[
+                            Math.floor(Math.random() * blockColors.length)
+                        ],
+                        roughness: 0.6,
+                        metalness: 0.1,
+                        transparent: true,
+                        opacity: 0.25 + Math.random() * 0.2,
+                    });
+
+                    const mesh = new THREE.Mesh(geo, mat);
+
+                    // Random initial position spread around camera
+                    const x = (Math.random() - 0.5) * 24;
+                    const y = (Math.random() - 0.5) * 16;
+                    const z = (Math.random() - 0.5) * 10 - 4;
+                    mesh.position.set(x, y, z);
+
+                    // Random initial rotation
+                    mesh.rotation.set(
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI,
+                    );
+
+                    scene.add(mesh);
+
+                    blocks.push({
+                        mesh,
+                        // Velocity
+                        vx: (Math.random() - 0.5) * 0.005,
+                        vy: (Math.random() - 0.5) * 0.005,
+                        vz: (Math.random() - 0.5) * 0.002,
+                        // Rotation velocity
+                        rx: (Math.random() - 0.5) * 0.003,
+                        ry: (Math.random() - 0.5) * 0.003,
+                        rz: (Math.random() - 0.5) * 0.001,
+                        // Floating oscillation
+                        phase: Math.random() * Math.PI * 2,
+                        floatSpeed: 0.3 + Math.random() * 0.4,
+                        floatAmp: 0.2 + Math.random() * 0.3,
+                        // Original y for floating
+                        baseY: y,
+                        mass: size * size * size,
+                    });
+                }
+
+                let mouseX = 0,
+                    mouseY = 0;
+                document.addEventListener("mousemove", (e) => {
+                    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                    mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+                });
+
+                window.addEventListener("resize", () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                // Store camera ref for scroll parallax from outside
+                canvas.__camera = camera;
+                camera.__scrollOffset = 0;
+
+                const clock = new THREE.Clock();
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    const t = clock.getElapsedTime();
+                    const scrollOffset = camera.__scrollOffset || 0;
+
+                    blocks.forEach((b, i) => {
+                        // Floating oscillation
+                        b.mesh.position.y =
+                            b.baseY +
+                            Math.sin(t * b.floatSpeed + b.phase) * b.floatAmp;
+
+                        // Scroll-driven parallax — each block moves at a unique depth rate
+                        const parallaxRate = 0.3 + (i % 5) * 0.15;
+                        b.mesh.position.y -= scrollOffset * parallaxRate;
+
+                        // Apply velocity
+                        b.mesh.position.x += b.vx;
+                        b.mesh.position.z += b.vz;
+
+                        // Slow rotation — enhanced by scroll speed
+                        const scrollSpin = Math.abs(scrollOffset) * 0.0005;
+                        b.mesh.rotation.x += b.rx + scrollSpin;
+                        b.mesh.rotation.y += b.ry + scrollSpin * 0.5;
+                        b.mesh.rotation.z += b.rz;
+
+                        // Mouse repulsion
+                        const worldMouseX = mouseX * 12;
+                        const worldMouseY = mouseY * 8;
+                        const dx = b.mesh.position.x - worldMouseX;
+                        const dy =
+                            b.mesh.position.y +
+                            scrollOffset * parallaxRate -
+                            worldMouseY;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 5) {
+                            const force = ((5 - dist) * 0.0008) / b.mass;
+                            b.vx += dx * force;
+                            b.baseY += dy * force * 0.3;
+                            b.rx += dx * force * 0.05;
+                            b.ry += dy * force * 0.05;
+                        }
+
+                        // Boundary wrapping
+                        if (b.mesh.position.x > 14) b.mesh.position.x = -14;
+                        if (b.mesh.position.x < -14) b.mesh.position.x = 14;
+                        if (b.baseY > 10) b.baseY = -10;
+                        if (b.baseY < -10) b.baseY = 10;
+
+                        // Damping
+                        b.vx *= 0.998;
+                        b.vz *= 0.998;
+                        b.rx *= 0.999;
+                        b.ry *= 0.999;
+                    });
+
+                    // Camera breathing + scroll-driven tilt
+                    camera.position.x = Math.sin(t * 0.15) * 0.5;
+                    camera.position.y =
+                        Math.cos(t * 0.1) * 0.3 - scrollOffset * 0.4;
+                    camera.rotation.x = scrollOffset * 0.01; // subtle tilt as you scroll
+                    camera.lookAt(0, -scrollOffset * 0.3, 0);
+
+                    renderer.render(scene, camera);
+                }
+
+                animate();
+            })();
+
+            // ── NAV SCROLL ──
+            window.addEventListener("scroll", () => {
+                document
+                    .getElementById("navbar")
+                    .classList.toggle("scrolled", window.scrollY > 80);
+            });
+
+            // ── SCROLL PROGRESS ──
+            window.addEventListener("scroll", () => {
+                document.getElementById("scroll-progress").style.width =
+                    (window.scrollY /
+                        (document.documentElement.scrollHeight -
+                            window.innerHeight)) *
+                        100 +
+                    "%";
+            });
+
+            // ── SCROLL REVEAL ──
+            (function () {
+                const obs = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((e) => {
+                            if (e.isIntersecting) {
+                                e.target.classList.add("visible");
+                                obs.unobserve(e.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+                );
+                document
+                    .querySelectorAll(".reveal,.reveal-scale")
+                    .forEach((el) => obs.observe(el));
+            })();
+
+            // ── COUNTERS ──
+            (function () {
+                const counters = document.querySelectorAll(".stat-number");
+                let done = false;
+                const obs = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((e) => {
+                            if (e.isIntersecting && !done) {
+                                done = true;
+                                counters.forEach((c) => {
+                                    const target = parseInt(c.dataset.target),
+                                        suffix = c.dataset.suffix || "",
+                                        dur = 2000,
+                                        start = performance.now();
+                                    function upd(now) {
+                                        const p = Math.min(
+                                                (now - start) / dur,
+                                                1,
+                                            ),
+                                            eased = 1 - Math.pow(1 - p, 3),
+                                            cur = Math.floor(eased * target);
+                                        c.textContent =
+                                            cur.toLocaleString("en-IN") +
+                                            suffix;
+                                        if (p < 1) requestAnimationFrame(upd);
+                                    }
+                                    requestAnimationFrame(upd);
+                                });
+                            }
+                        });
+                    },
+                    { threshold: 0.3 },
+                );
+                const s = document.getElementById("stats");
+                if (s) obs.observe(s);
+            })();
+
+            // ── 3D TILT ──
+            (function () {
+                if ("ontouchstart" in window) return;
+                document.querySelectorAll("[data-tilt]").forEach((card) => {
+                    card.addEventListener("mousemove", (e) => {
+                        const r = card.getBoundingClientRect(),
+                            x = (e.clientX - r.left) / r.width,
+                            y = (e.clientY - r.top) / r.height;
+                        card.style.transform = `perspective(800px) rotateX(${(0.5 - y) * 14}deg) rotateY(${(x - 0.5) * 14}deg) scale(1.04)`;
+                        card.style.transition = "transform 0.1s ease";
+                    });
+                    card.addEventListener("mouseleave", () => {
+                        card.style.transform =
+                            "perspective(800px) rotateX(0) rotateY(0) scale(1)";
+                        card.style.transition =
+                            "transform 0.5s cubic-bezier(0.16,1,0.3,1)";
+                    });
+                });
+            })();
+
+            // ── SMOOTH ANCHOR ──
+            document.querySelectorAll('a[href^="#"]').forEach((a) => {
+                a.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const t = document.querySelector(a.getAttribute("href"));
+                    if (t)
+                        t.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                        });
+                });
+            });
+
+            // ── PARALLAX EFFECT ──
+            // Elements with data-parallax="0.2" move at 20% of scroll speed (slower = depth)
+            (function () {
+                const parallaxEls =
+                    document.querySelectorAll("[data-parallax]");
+                if (!parallaxEls.length) return;
+
+                function updateParallax() {
+                    const scrollY = window.scrollY;
+                    parallaxEls.forEach((el) => {
+                        const speed = parseFloat(el.dataset.parallax) || 0.1;
+                        const rect = el.getBoundingClientRect();
+                        const centerY = rect.top + rect.height / 2;
+                        const viewCenter = window.innerHeight / 2;
+                        const offset = (centerY - viewCenter) * speed;
+                        el.style.transform = `translateY(${offset}px)`;
+                    });
+                }
+
+                // Also apply parallax to Three.js blocks via scroll
+                window.__scrollYForParallax = 0;
+
+                let ticking = false;
+                window.addEventListener("scroll", () => {
+                    window.__scrollYForParallax = window.scrollY;
+                    if (!ticking) {
+                        requestAnimationFrame(() => {
+                            updateParallax();
+                            ticking = false;
+                        });
+                        ticking = true;
+                    }
+                });
+            })();
+
+            // ── FOLD & DELAY SECTIONS ──
+            // Sections unfold from a 3D-rotated state as you scroll into them
+            (function () {
+                const foldSections = document.querySelectorAll(".fold-section");
+                if (!foldSections.length) return;
+
+                const foldObserver = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                // Delay the unfold slightly for cinematic feel
+                                const delay =
+                                    parseInt(entry.target.dataset.foldDelay) ||
+                                    150;
+                                setTimeout(() => {
+                                    entry.target.classList.add("unfolded");
+                                }, delay);
+                            }
+                        });
+                    },
+                    {
+                        threshold: 0.08,
+                        rootMargin: "0px 0px -60px 0px",
+                    },
+                );
+
+                foldSections.forEach((section) =>
+                    foldObserver.observe(section),
+                );
+            })();
+
+            // ── BACKGROUND ALPHABETS PARALLAX ──
+            // Make the forged Devanagari chars respond to scroll for depth
+            (function () {
+                const chars = document.querySelectorAll(".bg-char");
+                if (!chars.length) return;
+
+                window.addEventListener("scroll", () => {
+                    const scrollY = window.scrollY;
+                    const maxScroll =
+                        document.documentElement.scrollHeight -
+                        window.innerHeight;
+                    const progress = scrollY / maxScroll;
+
+                    chars.forEach((char, i) => {
+                        // Each char gets a unique parallax speed
+                        const speed = 0.02 + (i % 4) * 0.015;
+                        const yOffset = scrollY * speed;
+                        const xWobble =
+                            Math.sin(progress * Math.PI * 2 + i) * 15;
+                        char.style.transform = `translateY(${yOffset}px) translateX(${xWobble}px) rotate(${progress * (3 + (i % 5))}deg)`;
+                    });
+                });
+            })();
+
+            // ── ENHANCED THREE.JS — Scroll-driven parallax on 3D blocks ──
+            // Patch into existing Three.js animate loop via the scroll value
+            (function () {
+                // This modifies the existing blocks array to respond to scroll
+                // The blocks already exist in the Three.js IIFE's closure,
+                // so we apply scroll parallax via the camera instead
+                const origAnimate = window.__threeAnimatePatched;
+                // We'll move the camera Y based on scroll to create 3D parallax
+                window.addEventListener("scroll", () => {
+                    const canvas = document.getElementById("three-canvas");
+                    if (!canvas || !canvas.__camera) return;
+                    const scrollFactor = window.scrollY * 0.003;
+                    canvas.__camera.__scrollOffset = scrollFactor;
+                });
+            })();
+        </script>
+    </body>
+</html>
